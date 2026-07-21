@@ -2,22 +2,22 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "dhruv8sh@proton.me",
-                "Name": "Dhruvesh Surolia"
+                "Email": "volodymyr.nakvasiuk@gmail.com",
+                "Name": "Volodymyr Nakvasiuk"
             }
         ],
         "Category": "Windows and Tasks",
-        "Description": "Simple display for virtual desktops",
+        "Description": "Gnome style Virtual Desktops Indicator",
         "EnabledByDefault": true,
         "Icon": "preferences-desktop-virtual",
-        "Id": "org.kde.plasma.ginti",
+        "Id": "org.kde.plasma.nakdi",
         "License": "GPL-3.0+",
-        "Name": "Ginti",
+        "Name": "NakDI",
         "ServiceTypes": [
             "Plasma/Applet"
         ],
-        "Version": "0.6",
-        "Website": "https://github.com/dhruv8sh/plasma6-desktopindicator-gnome"
+        "Version": "1.0",
+        "Website": "https://github.com/v-n7k/plasma6.6-desktopindicator-gnome"
     },
     "X-Plasma-Provides": [
         "org.kde.plasma.virtualdesktops"

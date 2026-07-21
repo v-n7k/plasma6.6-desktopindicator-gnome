@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.private.pager
+import org.kde.taskmanager as TaskManager
 import org.kde.kcmutils as KCM
 import org.kde.config as KConfig
 
@@ -11,7 +11,8 @@ PlasmoidItem {
 
     id: root
     preferredRepresentation: fullRepresentation
-    property alias current: pagerModel.currentPage
+    property int current: pagerModel.currentPage
+    readonly property bool isActivityPager: false
     property int wheelDelta: 0
     property int size: plasmoid.configuration.dotSizeCustom
     property real spacing: plasmoid.configuration.spacingFactor
@@ -38,12 +39,35 @@ PlasmoidItem {
     Layout.minimumHeight : !isHorizontal ? (pagerModel.count-1) * (size + spacing) + plasmoid.configuration.activeSizeH + spacing : grid.implicitHeight
 
 
-    PagerModel {
+    TaskManager.VirtualDesktopInfo {
+        id: virtualDesktopInfo
+    }
+
+    // Replacement for org.kde.plasma.private.pager PagerModel, which became
+    // private to the compiled pager applet in Plasma 6.7. Desktop info comes
+    // from org.kde.taskmanager; mutations go through KWin's DBus interface.
+    QtObject {
         id: pagerModel
-        enabled: true
-        showDesktop: plasmoid.configuration.currentDesktopSelected == 1
-        screenGeometry: plasmoid.containment.screenGeometry
-        pagerType: PagerModel.VirtualDesktops
+        readonly property int count: virtualDesktopInfo.numberOfDesktops
+        readonly property int currentPage: virtualDesktopInfo.desktopIds.indexOf(virtualDesktopInfo.currentDesktop)
+        function changePage(page) {
+            if (page === currentPage) {
+                if (plasmoid.configuration.currentDesktopSelected == 1)
+                    executable.exec('qdbus org.kde.kglobalaccel /component/kwin invokeShortcut "Show Desktop"')
+                return
+            }
+            const id = virtualDesktopInfo.desktopIds[page]
+            if (id !== undefined)
+                executable.exec('qdbus org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.current "' + id + '"')
+        }
+        function addDesktop() {
+            executable.exec('qdbus org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.createDesktop ' + count + ' "Desktop ' + (count + 1) + '"')
+        }
+        function removeDesktop() {
+            const id = virtualDesktopInfo.desktopIds[count - 1]
+            if (count > 1 && id !== undefined)
+                executable.exec('qdbus org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.removeDesktop "' + id + '"')
+        }
     }
     MouseArea {
         anchors.fill: parent
