@@ -1,4 +1,4 @@
-# Ginti - Desktop Indicator for Plasma 6.6+
+# NakDI - Desktop Indicator for Plasma 6.6+
 A simple applet to display current desktop status.
 **Fixed issues with Plasma 6.6.0 update**
 
