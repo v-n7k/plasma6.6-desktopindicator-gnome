@@ -12,6 +12,7 @@ QtLayouts.ColumnLayout {
     signal configurationChanged
 
     property alias cfg_middleButtonCommand: middleButtonCommand.text
+    property alias cfg_middleClickManagesDesktops: middleClickManagesDesktops.checked
     property alias cfg_desktopWrapOn      : desktopWrapOn.checked
     property alias cfg_spacingFactor      : spacingSlider.value
     property alias cfg_dotSizeCustom      : dotSizeCustom.value
@@ -22,13 +23,19 @@ QtLayouts.ColumnLayout {
 
     Kirigami.FormLayout {
 
+        QC2.CheckBox {
+            id: middleClickManagesDesktops
+            Kirigami.FormData.label: i18n("Middle click:")
+            text: i18n("Add/remove virtual desktops (Ctrl+click to remove)")
+        }
         QtLayouts.RowLayout {
             Kirigami.FormData.label: i18n("Middle click command:")
+            enabled: !middleClickManagesDesktops.checked
             QC2.TextField {
                 id: middleButtonCommand
             }
         }
-    
+
         Item {
             Kirigami.FormData.isSection: true
         }
@@ -97,7 +104,7 @@ QtLayouts.ColumnLayout {
                 enabled: customColorsEnabled.checked
             }
             QC2.Label {
-                text: "Active Color"
+                text: i18n("Active Color")
             }
         }
     }

@@ -10,6 +10,10 @@
       <label>What happens when you middle click on the widget.</label>
       <default>Grid View</default>
     </entry>
+    <entry name="middleClickManagesDesktops" type="Bool">
+      <label>Whether middle click adds a virtual desktop (Ctrl+middle click removes one) instead of running the middle click command.</label>
+      <default>false</default>
+    </entry>
     <entry name="desktopWrapOn" type="Bool">
       <label>Whether the desktop navigation stops at the end or wraps around.</label>
       <default>true</default>

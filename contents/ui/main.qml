@@ -53,26 +53,38 @@ PlasmoidItem {
         function changePage(page) {
             if (page === currentPage) {
                 if (plasmoid.configuration.currentDesktopSelected == 1)
-                    executable.exec('qdbus org.kde.kglobalaccel /component/kwin invokeShortcut "Show Desktop"')
+                    dbusExec('org.kde.kglobalaccel /component/kwin invokeShortcut "Show Desktop"')
                 return
             }
             const id = virtualDesktopInfo.desktopIds[page]
             if (id !== undefined)
-                executable.exec('qdbus org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.current "' + id + '"')
+                dbusExec('org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.current "' + id + '"')
         }
         function addDesktop() {
-            executable.exec('qdbus org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.createDesktop ' + count + ' "Desktop ' + (count + 1) + '"')
+            dbusExec('org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.createDesktop ' + count + ' "Desktop ' + (count + 1) + '"')
         }
         function removeDesktop() {
             const id = virtualDesktopInfo.desktopIds[count - 1]
             if (count > 1 && id !== undefined)
-                executable.exec('qdbus org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.removeDesktop "' + id + '"')
+                dbusExec('org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.removeDesktop "' + id + '"')
         }
     }
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.MiddleButton
-        onClicked: perform( plasmoid.configuration.middleButtonCommand )
+        // Required for onWheel to fire: MouseArea only delivers wheel events
+        // when hoverEnabled is true or a button in acceptedButtons is pressed.
+        hoverEnabled: true
+        onClicked: mouse => {
+            if (plasmoid.configuration.middleClickManagesDesktops) {
+                if (mouse.modifiers & Qt.ControlModifier)
+                    pagerModel.removeDesktop();
+                else
+                    pagerModel.addDesktop();
+            } else {
+                perform(plasmoid.configuration.middleButtonCommand);
+            }
+        }
         onWheel : wheel => {
             wheelDelta += wheel.angleDelta.y || wheel.angleDelta.x;
             let increment = 0;
@@ -101,7 +113,14 @@ PlasmoidItem {
         }
     }
     function perform(input) {
-        executable.exec('qdbus org.kde.kglobalaccel /component/kwin invokeShortcut \"'+input+'\"')
+        dbusExec('org.kde.kglobalaccel /component/kwin invokeShortcut \"'+input+'\"')
+    }
+    // Some distros only ship the Qt6 "qdbus6" binary, others only the Qt5
+    // "qdbus" one (and some ship both). Try qdbus6 first and fall back to
+    // qdbus on every call, so this keeps working regardless of distro and
+    // needs no caching/detection step at startup.
+    function dbusExec(args) {
+        executable.exec('qdbus6 ' + args + ' 2>/dev/null || qdbus ' + args)
     }
     Plasma5Support.DataSource {
         id: "executable"
